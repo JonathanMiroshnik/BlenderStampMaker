@@ -190,7 +190,11 @@ class SVG_OT_extrude(Operator):
         by = my - mar
         bw = (Mx - mx) + 2 * mar
         bd = (My - my) + 2 * mar
-        bz = mz - setts.base_thickness
+        # Raise the base so it overlaps into the extruded SVG.
+        # The top of the base sits just above mz, making the stamp
+        # sink into the base so the Boolean union fuses them completely.
+        overlap = setts.base_thickness * 0.1  # 10% overlap into the SVG
+        bz = mz - setts.base_thickness + overlap
         bpy.ops.mesh.primitive_cube_add(
             size=1,
             location=(bx + bw / 2, by + bd / 2, bz + setts.base_thickness / 2))
@@ -202,8 +206,15 @@ class SVG_OT_extrude(Operator):
         m.select_set(True)
         bo.select_set(True)
         ctx.view_layer.objects.active = m
-        bpy.ops.object.join()
-        f = ctx.view_layer.objects.active
+        # Apply a Boolean union modifier to mathematically fuse the
+        # SVG mesh and base plate into a single watertight solid.
+        bool_mod = m.modifiers.new(name="Union", type='BOOLEAN')
+        bool_mod.operation = 'UNION'
+        bool_mod.object = bo
+        bpy.ops.object.modifier_apply(modifier=bool_mod.name)
+        # Remove the now-redundant base object
+        bpy.data.objects.remove(bo, do_unlink=True)
+        f = m
         f.name = "SVG_Final"
         f.data.name = "SVG_Final_Mesh"
         if f.data.has_custom_normals:

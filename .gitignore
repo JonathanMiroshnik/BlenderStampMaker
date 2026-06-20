@@ -1,0 +1,36 @@
+# Blender Stamp Maker - .gitignore
+
+# Blender add-on packaged zip
+*.zip
+
+# macOS artifacts
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+
+# Linux artifacts
+*~
+.swp
+.swo
+.nfs*
+
+# Windows artifacts
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# IDE / editor
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+
